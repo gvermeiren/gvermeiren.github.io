@@ -127,6 +127,16 @@ footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);font-si
 #klas{text-transform:uppercase}
 .tabel td:nth-child(2),.tabel td:nth-child(3){white-space:nowrap}
 
+/* ===== kaarten naast elkaar: elk blok op dezelfde hoogte in de drie kaarten (8 dec 2026) ===== */
+.lab .acties{display:flex;flex-direction:column;gap:12px;margin-top:auto}
+.lab .acties .knop{margin-top:0}
+@media (min-width:880px){
+  .labs{align-items:stretch}
+  .labs .lab{display:grid;grid-template-rows:subgrid;grid-row:span 7;gap:12px;align-content:start}
+  .labs .lab.kort{grid-row:span 4}
+  .labs .lab > .gids{align-self:center}
+  .labs .lab > .acties{margin-top:0;align-self:start}
+}
 /* ===== het avontuur bij een lab (8 dec 2026), zoals op de startpagina van de geschiedenislabs ===== */
 .knop.spel{flex-direction:column;gap:2px;margin-top:0;min-height:56px;padding:9px 16px;border-color:var(--la)}
 .knop.spel small{font:400 14.5px var(--f);color:var(--muted)}
@@ -235,8 +245,8 @@ function labKaart(lab, pad){
     h('div', {class: 'stand'}, h('span', null, `${v.gedaan} van ${v.totaal} lessen`), h('span', null, `${v.haltesKlaar} van ${v.haltes.length} haltes`)),
     h('ol', {class: 'haltes', 'aria-label': 'Haltes'}, v.haltes.map((x, i) =>
       h('li', {class: x.n && x.klaar === x.n ? 'af' : x.klaar ? 'bezig' : '', title: `Halte ${i + 1}: ${x.naam} (${x.klaar}/${x.n})`}, x.n && x.klaar === x.n ? '✓' : i + 1))),
-    v.af ? h('div', {class: 'bewijs'}, '★ ', P.cert + ' behaald') : null,
-    h('a', {class: 'knop', href: lab.url + lab.paginas[pad]}, tekst, ' →'), spelKnop(lab, pad));
+    h('div', {class: 'acties'}, v.af ? h('div', {class: 'bewijs'}, '★ ', P.cert + ' behaald') : null,
+      h('a', {class: 'knop', href: lab.url + lab.paginas[pad]}, tekst, ' →'), spelKnop(lab, pad)));
 }
 
 function paspoort(pad){
@@ -292,11 +302,11 @@ function toon(){
       h('h2', null, 'Voor de klas'), klasBlok(pad));
   } else {
     delen.push(h('section', {'aria-label': 'De labs'}, h('div', {class: 'labs'}, HUB.labs.map(lab =>
-      h('article', {class: 'lab', style: `--la:${lab.accent}`},
+      h('article', {class: 'lab kort', style: `--la:${lab.accent}`},
         h('div', {class: 'kop'}, h('span', {class: 'logo', html: lab.logo}), h('h3', null, lab.naam), lab.tegenspeler ? h('span', {class: 'tegen', html: lab.tegenspeler}) : null),
         h('p', {class: 'thema'}, lab.thema || lab.slogan),
         h('p', {class: 'klein'}, `${lab.haltes.length} haltes · ${lab.haltes.reduce((s, x) => s + x.lessen.length, 0)} korte lessen`),
-        h('a', {class: 'knop', href: lab.url}, 'Open ' + lab.naam, ' →'), spelKnop(lab, null))))));
+        h('div', {class: 'acties'}, h('a', {class: 'knop', href: lab.url}, 'Open ' + lab.naam, ' →'), spelKnop(lab, null)))))));
   }
   delen.push(h('h2', null, 'Zo werkt het'),
     h('ol', {class: 'uitleg'},
